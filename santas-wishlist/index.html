@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa's Wishlist</title>
+<meta name="description" content="Your Christmas Wishes, Delivered to the North Pole.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d9b366' d='M12 1l3 7 8 1-6 5 2 9-7-5-7 5 2-9-6-5 8-1z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<section id="landing">
+  <img class="scenery" src="assets/images/north-pole.jpg" alt="Santa's snow-covered house glowing on a moonlit night at the North Pole">
+  <div class="hero-text">
+    <p class="whisper">Dear Christmas Dreamer...</p>
+    <h1>Santa's Wishlist</h1>
+    <p class="tag">Your Christmas Wishes, Delivered to the North Pole.</p>
+  </div>
+  <div class="hero-cta">
+    <p>Every Christmas begins with a wish. What's yours this year?</p>
+    <button class="btn gold big" data-act="enter">Create My Wishlist</button>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <header>
+    <button class="brand" data-act="home">Santa's Wishlist</button>
+    <div class="welcome"><h2>Welcome to Santa's Workshop!</h2><p id="status" role="status"></p></div>
+    <button class="meter-chip" data-act="quiz" title="Open the Nice/Naughty meter">
+      <span id="niceLabel"></span><i><b id="niceBar"></b></i>
+    </button>
+    <div class="count"><strong id="count">0</strong><span>wishes</span></div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="stats" id="stats" aria-label="Wishlist overview"></section>
+
+      <section class="toolbar" aria-label="Search, filter and sort">
+        <input id="q" type="search" placeholder="Search gifts by name" aria-label="Search gifts by name">
+        <select id="fCat" aria-label="Filter by category"><option value="">All categories</option></select>
+        <select id="fPri" aria-label="Filter by priority"><option value="">All priorities</option></select>
+        <select id="sort" aria-label="Sort">
+          <option value="">Newest first</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option>
+          <option value="pri">Priority</option><option value="az">Alphabetical</option>
+        </select>
+        <label class="check"><input id="fWant" type="checkbox"> Most Wanted only</label>
+        <button class="btn ghost" data-act="all">All gifts</button>
+        <button class="btn gold" data-act="add">+ Add a Gift</button>
+      </section>
+
+      <section id="grid" class="grid" aria-live="polite"></section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <h3>Budget Tracker</h3>
+        <dl id="budgetStats"></dl>
+        <label>Your budget (₹, optional)<input id="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 25000"></label>
+        <div class="progress" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100"><b></b></div>
+        <p id="budgetNote"></p>
+      </section>
+      <section class="panel">
+        <h3>Nice or Naughty?</h3>
+        <p>Five quick questions. Purely festive, and Santa never refuses a letter.</p>
+        <button class="btn ghost" data-act="quiz">Take the test</button>
+      </section>
+      <section class="panel">
+        <h3>Your Letter</h3>
+        <button class="btn ghost" data-act="letter">Preview letter</button>
+        <button class="btn gold" data-act="envelope">Send My Wishlist to Santa</button>
+        <div class="share">
+          <button data-act="share">Share</button><button data-act="copy">Copy</button>
+          <button data-act="whatsapp">WhatsApp</button><button data-act="email">Email draft</button>
+        </div>
+        <button class="link" data-act="reset">Clear my wishlist</button>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<dialog id="giftDlg">
+  <form id="giftForm" novalidate>
+    <h3 id="giftTitle">Add a Gift</h3>
+    <label>Gift name *<input name="name" maxlength="60" required></label>
+    <div class="two">
+      <label>Price (₹) *<input name="price" type="number" min="1" max="10000000" step="any" inputmode="decimal" required></label>
+      <label>Category *<select name="category" required><option value="">Choose one</option></select></label>
+    </div>
+    <label>Priority *<select name="priority" required><option value="">Choose one</option></select></label>
+    <label>Gift image (optional)<input name="file" type="file" accept="image/*"></label>
+    <label class="check" hidden><input name="noimage" type="checkbox"> Remove current image</label>
+    <label>Description (optional)<textarea name="desc" rows="3" maxlength="240"></textarea></label>
+    <label class="check"><input name="wanted" type="checkbox"> Most Wanted</label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn gold">Save gift</button></div>
+  </form>
+</dialog>
+
+<dialog id="viewDlg"><div id="viewBody"></div><div class="row"><button class="btn gold" data-act="close">Close</button></div></dialog>
+
+<dialog id="confirmDlg">
+  <form method="dialog">
+    <p id="confirmText"></p>
+    <div class="row"><button class="btn ghost" value="no" autofocus>Keep it</button><button class="btn red" value="yes">Yes, remove</button></div>
+  </form>
+</dialog>
+
+<dialog id="quizDlg">
+  <h3>Santa's Nice or Naughty Meter</h3>
+  <div id="questions"></div>
+  <svg class="gauge" viewBox="0 0 200 112" aria-hidden="true">
+    <path d="M15 100A85 85 0 0 1 185 100" class="track"/><path d="M15 100A85 85 0 0 1 185 100" class="fill" pathLength="100"/>
+    <g class="needle"><path d="M100 100L30 100"/><circle cx="100" cy="100" r="7"/></g>
+  </svg>
+  <p id="verdict" role="status"></p>
+  <div class="row"><button class="btn gold" data-act="close">Done</button></div>
+</dialog>
+
+<dialog id="letterDlg" class="wide">
+  <div class="letter-edit">
+    <div>
+      <h3>Your Letter to Santa</h3>
+      <label>Your name<input id="name" maxlength="40" placeholder="Your name"></label>
+      <label>Personal message<textarea id="message" rows="9" maxlength="600"></textarea></label>
+      <div class="row">
+        <button class="btn ghost" data-act="close">Close</button>
+        <button class="btn ghost" data-act="pdf">Download PDF</button>
+        <button class="btn gold" data-act="envelope">Seal in envelope</button>
+      </div>
+    </div>
+    <div id="pages" aria-label="Letter preview"></div>
+  </div>
+</dialog>
+
+<dialog id="envDlg" class="wide">
+  <div class="env-wrap">
+    <img id="peek" alt="">
+    <div class="envelope" id="envelope">
+      <div class="flaps"></div>
+      <div class="from">From<b id="sender"></b></div>
+      <div class="stamp"><svg viewBox="0 0 40 40"><path d="M20 4l8 11h-4l7 9h-5l7 9H7l7-9H9l7-9h-4z"/></svg><span>North Pole Post</span></div>
+      <address>TO: SANTA CLAUS<br>NORTH POLE<br>ARCTIC REGION</address>
+      <div class="seal"><svg viewBox="0 0 40 40"><path d="M20 5v30M5 20h30M9 9l22 22M31 9L9 31M15 8l5 5 5-5M15 32l5-5 5 5M8 15l5 5-5 5M32 15l-5 5 5 5"/></svg></div>
+    </div>
+  </div>
+  <div class="row"><button class="btn ghost" data-act="letter">Back to letter</button><button class="btn gold big" data-act="send">Send to Santa</button></div>
+</dialog>
+
+<div id="stage" hidden role="dialog" aria-modal="true" aria-label="Delivering your wishlist">
+  <img class="scenery" src="assets/images/north-pole.jpg" alt="">
+  <canvas id="back"></canvas>
+  <div class="shadow"></div>
+  <canvas id="front"></canvas>
+  <div class="final">
+    <h1><span>Reached the</span><span>North Pole!</span></h1>
+    <p>Your wishlist has safely arrived at Santa's workshop.</p>
+    <p>Santa knows what you're wishing for this Christmas! 🎅</p>
+    <div class="row">
+      <button class="btn gold" data-act="back">View My Wishlist</button>
+      <button class="btn ghost" data-act="pdf">Download Christmas Letter</button>
+      <button class="btn ghost" data-act="again">Create Another Wishlist</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="letter.js"></script>
+<script src="delivery.js"></script>
+</body>
+</html>
