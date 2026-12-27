@@ -75,3 +75,27 @@ Wishlist information is saved locally using browser LocalStorage, allowing users
 | CSS3 | Styling, layouts and animations |
 | JavaScript | Application logic and interactions |
 | LocalStorage | Persistent wishlist
+
+# Santa's Wishlist
+*Your Christmas Wishes, Delivered to the North Pole.*
+
+## Run
+No installation or build. Unzip and open `index.html`, or serve the folder:
+
+    python3 -m http.server 8000     # then open http://localhost:8000
+
+Use the served (or any HTTPS) version to demo Copy and Share reliably.
+
+## Dependencies (already bundled, works offline)
+GSAP (animation) and jsPDF (PDF) in `vendor/`; Cinzel Decorative and Cormorant Garamond in `assets/fonts/`.
+To refresh: `npm i gsap jspdf @fontsource/cinzel-decorative @fontsource/cormorant-garamond`
+
+## Files
+| File | Job |
+|---|---|
+| index.html | Screens and dialogs |
+| style.css | Theme and responsive layout |
+| app.js | Storage, gifts, search/sort/filter, budget, Nice meter, snow |
+| letter.js | Letter drawing, PDF, sharing, envelope |
+| delivery.js | Four-scene delivery animation |
+| assets/images | 3D scenery and gift boxes, rendered in Blender for this project |
